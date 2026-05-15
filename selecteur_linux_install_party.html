@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Sélecteur Linux + BIOS - Install Party débutants</title>
+<style>
+    :root{
+      --bg:#f5f7fb; --card:#fff; --text:#1f2937; --muted:#6b7280; --primary:#2563eb; --ok:#047857; --warn:#b45309; --danger:#b91c1c; --line:#e5e7eb;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial, Helvetica, sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+    header{background:#111827;color:white;padding:28px 18px;text-align:center}
+    header h1{margin:0 0 8px;font-size:28px}
+    header p{margin:0;color:#d1d5db}
+    main{max-width:1180px;margin:22px auto;padding:0 14px}
+    .grid{display:grid;grid-template-columns:380px 1fr;gap:18px;align-items:start}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 8px 24px rgba(15,23,42,.06)}
+    h2{margin:0 0 12px;font-size:22px} h3{margin:22px 0 8px;font-size:18px} h4{margin:16px 0 6px;font-size:15px}
+    label{display:block;font-weight:700;margin-top:13px;font-size:14px}
+    select,input{width:100%;padding:10px 11px;border:1px solid #cbd5e1;border-radius:9px;background:white;margin-top:5px;font-size:15px}
+    button{width:100%;border:0;background:var(--primary);color:white;padding:12px;border-radius:10px;font-size:16px;font-weight:700;margin-top:18px;cursor:pointer}
+    button.secondary{background:#374151}.small{font-size:13px;color:var(--muted)}
+    .result{border-left:7px solid var(--primary);padding-left:14px;margin-bottom:14px}
+    .distro{font-size:30px;font-weight:800;margin:0}.score{color:var(--muted);font-size:13px}
+    .tag{display:inline-block;border-radius:999px;padding:4px 9px;font-size:12px;font-weight:700;margin:3px 4px 3px 0;background:#eef2ff;color:#3730a3}
+    .tag.ok{background:#ecfdf5;color:#065f46}.tag.warn{background:#fffbeb;color:#92400e}.tag.danger{background:#fef2f2;color:#991b1b}
+    .steps{counter-reset:item;margin:8px 0 0;padding:0}.steps li{list-style:none;margin:10px 0;padding-left:42px;position:relative}.steps li:before{counter-increment:item;content:counter(item);position:absolute;left:0;top:0;background:#dbeafe;color:#1d4ed8;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800}
+    code,pre{background:#111827;color:#e5e7eb;border-radius:10px} code{padding:2px 5px} pre{padding:13px;overflow:auto;font-size:13px}
+    table{width:100%;border-collapse:collapse;margin:10px 0} th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top} th{background:#f3f4f6}
+    .alert{padding:12px;border-radius:10px;margin:12px 0}.biosbox{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}.alert.ok{background:#ecfdf5;border:1px solid #a7f3d0}.alert.warn{background:#fffbeb;border:1px solid #fde68a}.alert.danger{background:#fef2f2;border:1px solid #fecaca}
+    .printbar{display:flex;gap:10px}.printbar button{width:auto;flex:1}.hidden{display:none}
+    @media print{body{background:white}.grid{display:block}.card{box-shadow:none;border:1px solid #ddd;margin-bottom:14px}button,.no-print{display:none!important}header{padding:14px;color:black;background:white;border-bottom:2px solid #111}.hidden{display:block}}
+  
+.help-links{margin:12px 0 18px;padding:12px 14px;border-left:5px solid #2563eb;background:#eff6ff;border-radius:10px}
+.help-links strong{display:block;margin-bottom:6px;color:#1d4ed8}
+.help-links a{display:inline-block;margin:4px 8px 4px 0;color:#1d4ed8;text-decoration:none;font-weight:600}
+.help-links a:hover{text-decoration:underline}
+</style>
+<style>
+.highlight-important {
+    border: 3px solid #e63946 !important;
+    background: #fff5f5 !important;
+    padding: 20px !important;
+    border-radius: 14px !important;
+    box-shadow: 0 0 12px rgba(230,57,70,0.15);
+}
+.highlight-important h2,
+.highlight-important h3 {
+    color: #c1121f !important;
+}
+</style></head>
+<body>
+<header>
+
+
+</header>
+<main>
+<div class="grid">
+<section class="card no-print">
+<h2>1. Configuration du PC</h2>
+<p class="small">Remplir les champs, puis cliquer sur “Recommander”. Le résultat privilégie la stabilité, la simplicité et les performances sur vieux PC.</p>
+<label for="brand">Marque du PC</label>
+<select id="brand">
+<option value="hp">HP / Compaq</option>
+<option value="dell">Dell</option>
+<option value="lenovo">Lenovo / ThinkPad / IdeaPad</option>
+<option value="asus">ASUS</option>
+<option value="acer">Acer</option>
+<option value="msi">MSI</option>
+<option value="toshiba">Toshiba</option>
+<option value="samsung">Samsung</option>
+<option value="sony">Sony Vaio</option>
+<option value="fujitsu">Fujitsu</option>
+<option value="apple">Apple Mac Intel</option>
+<option value="generic">PC assemblé / marque inconnue</option>
+</select>
+<label for="form">Format du PC</label>
+<select id="form">
+<option value="laptop">Portable</option>
+<option value="tower">Tour / desktop</option>
+<option value="mini">Mini-PC / tiny / NUC</option>
+<option value="aio">Tout-en-un</option>
+</select>
+<label for="cpu">Processeur</label>
+<select id="cpu">
+<option value="p4">Pentium 4 / très ancien</option>
+<option value="core2">Core 2 Duo / ancien dual-core</option>
+<option value="i3">Intel i3 / équivalent</option>
+<option value="i5">Intel i5 / Ryzen 3-5</option>
+<option value="modern">PC récent i5+/Ryzen 5+ </option>
+</select>
+<label for="bits">Architecture</label>
+<select id="bits">
+<option value="64">64 bits</option>
+<option value="32">32 bits uniquement / doute ancien PC</option>
+</select>
+<label for="ram">Mémoire RAM</label>
+<select id="ram">
+<option value="2">2 Go ou moins</option>
+<option value="4">4 Go</option>
+<option value="8">8 Go</option>
+<option value="16">16 Go ou plus</option>
+</select>
+<label for="disk">Type de disque</label>
+<select id="disk">
+<option value="hdd">HDD mécanique</option>
+<option value="ssd">SSD SATA/NVMe</option>
+<option value="emmc">eMMC / stockage lent</option>
+</select>
+<label for="space">Espace disque disponible</label>
+<select id="space">
+<option value="20">20 Go ou moins</option>
+<option value="40">40 Go</option>
+<option value="80">80 Go</option>
+<option value="120">120 Go ou plus</option>
+</select>
+<label for="usage">Usage principal</label>
+<select id="usage">
+<option value="senior">Débutant / personne âgée / usage simple</option>
+<option value="student">Étudiant : bureautique, schémas, mails, web</option>
+<option value="windows">Remplacer Windows avec interface rassurante</option>
+<option value="showcase">Effet visuel moderne en démonstration</option>
+<option value="rescue">Sauver un vieux PC</option>
+</select>
+<label for="gpu">Carte graphique</label>
+<select id="gpu">
+<option value="intel">Intel intégrée / inconnue</option>
+<option value="oldnvidia">NVIDIA ancienne</option>
+<option value="nvidia">NVIDIA récente</option>
+<option value="amd">AMD/Radeon</option>
+</select>
+<label for="wifi">Wi-Fi</label>
+<select id="wifi">
+<option value="ok">Wi-Fi standard ou Ethernet disponible</option>
+<option value="broadcom">Broadcom / MacBook ancien / doute</option>
+<option value="none">Pas de Wi-Fi, Ethernet seulement</option>
+</select>
+<button id="recommendBtn" type="button">Recommander une distribution</button>
+<div class="printbar">
+<button class="secondary" id="printBtn" type="button">Imprimer la fiche technique</button>
+<button class="secondary" id="userGuideBtn" type="button">Créer la fiche utilisateur</button>
+</div>
+</section>
+<section class="card" id="output">
+<h2>2. Résultat</h2>
+<p>Remplis la configuration à gauche pour obtenir une recommandation.</p>
+</section>
+</div>
+</main>
+<script>
+
+const bootInfo = {
+  hp: {label:'HP / Compaq', bios:'F10 ou Esc puis F10', boot:'F9 ou Esc puis F9', notes:['Sur HP récents : tapoter Esc au démarrage pour afficher le Startup Menu.', 'Désactiver Secure Boot si la clé ne démarre pas.', 'Activer USB Boot / Legacy Support si vieux PC ou ISO non UEFI.', 'Sur certains Pavilion : ordre de boot dans Storage → Boot Order.']},
+  dell: {label:'Dell', bios:'F2', boot:'F12', notes:['Tapoter F12 dès l’allumage pour le menu de démarrage.', 'BIOS : Boot Sequence, choisir UEFI USB ou USB Storage.', 'Désactiver Secure Boot si nécessaire.', 'SATA Operation : laisser AHCI si possible.']},
+  lenovo: {label:'Lenovo / ThinkPad / IdeaPad', bios:'F1, F2 ou bouton Novo', boot:'F12 ou bouton Novo', notes:['ThinkPad : Enter au démarrage puis F1/F12 selon menu.', 'IdeaPad : petit bouton Novo à côté du bouton power ou sur le côté.', 'Désactiver Secure Boot si besoin.', 'Activer USB Boot et mettre USB HDD en priorité.']},
+  asus: {label:'ASUS', bios:'F2 ou Suppr', boot:'Esc', notes:['Maintenir/tapoter Esc au démarrage pour choisir la clé.', 'BIOS : onglet Boot.', 'Désactiver Fast Boot si la clé n’apparaît pas.', 'Désactiver Secure Boot sur PC UEFI récents.']},
+  acer: {label:'Acer', bios:'F2 ou Suppr', boot:'F12', notes:['Sur Acer, le menu F12 peut être désactivé dans le BIOS : l’activer avec F12 Boot Menu = Enabled.', 'Désactiver Secure Boot si besoin.', 'Mettre USB HDD en premier dans Boot Priority.']},
+  msi: {label:'MSI', bios:'Suppr', boot:'F11', notes:['F11 ouvre généralement le menu de boot.', 'BIOS/UEFI avec Suppr.', 'Désactiver Secure Boot si la clé ne démarre pas.', 'Choisir UEFI USB pour PC récent.']},
+  toshiba: {label:'Toshiba', bios:'F2 ou Esc puis F1', boot:'F12', notes:['Certains anciens Toshiba utilisent Esc au démarrage puis F1.', 'Activer USB Legacy si très vieux portable.', 'Désactiver Secure Boot/Fast Boot sur modèles récents.']},
+  samsung: {label:'Samsung', bios:'F2', boot:'F10 ou Esc', notes:['F2 pour entrer dans le BIOS.', 'Désactiver Fast BIOS Mode si la clé USB n’est pas détectée.', 'Désactiver Secure Boot si nécessaire.', 'Choisir USB HDD/UEFI USB.']},
+  sony: {label:'Sony Vaio', bios:'Assist puis F2', boot:'Assist puis F11 ou menu Boot', notes:['PC éteint : appuyer sur le bouton ASSIST si présent.', 'Menu de récupération/BIOS depuis ASSIST.', 'Désactiver Secure Boot si besoin.', 'Prévoir patience : certains Vaio sont capricieux avec Ventoy.']},
+  fujitsu: {label:'Fujitsu', bios:'F2', boot:'F12', notes:['F12 pour menu de boot, F2 pour BIOS.', 'Activer Boot Menu si désactivé.', 'USB HDD ou UEFI USB selon âge du PC.']},
+  apple: {label:'Apple Mac Intel', bios:'Pas de BIOS classique', boot:'Option ⌥ au démarrage', notes:['Maintenir Option/Alt au démarrage et choisir EFI Boot.', 'Sur certains Mac : Wi-Fi, clavier ou trackpad peuvent demander des pilotes après installation.', 'Préférer une distribution bien supportée et tester en live avant d’installer.', 'Ne concerne pas les Mac Apple Silicon M1/M2/M3 classiques.']},
+  generic: {label:'PC assemblé / inconnu', bios:'Suppr, F2 ou F10', boot:'F8, F11 ou F12', notes:['Essayer d’abord F12, F11, F8 pour le boot menu.', 'BIOS souvent avec Suppr sur cartes mères ASUS/MSI/Gigabyte/ASRock.', 'Désactiver Secure Boot si besoin.', 'Choisir la clé en mode UEFI si PC récent, Legacy/CSM si vieux PC.']}
+};
+
+const distros = {
+  mx: {
+    name:'MX Linux XFCE', type:'Vieux PC / stabilité Debian',
+    tags:['Très léger','Excellent HDD','Très bon vieux PC','Outils de maintenance'],
+    why:'MX Linux XFCE est proposé quand le PC est ancien, lent, équipé d’un HDD ou limité en RAM. Il est stable, léger, et très efficace pour redonner vie à une machine qui aurait du mal avec un bureau moderne lourd.',
+    apt:'sudo apt update && sudo apt install -y libreoffice vlc firefox-esr thunderbird gimp htop gparted smartmontools zram-tools',
+    optimize:['Activer zram-tools pour limiter les blocages quand la RAM est faible.','Éviter les effets graphiques et les fonds animés.','Préférer Firefox ESR, LibreOffice et VLC.','Vérifier l’état du disque avec smartctl si le PC paraît anormalement lent.']
+  },
+  lubuntu: {
+    name:'Lubuntu', type:'Ultra léger Ubuntu / LXQt',
+    tags:['Très léger','Simple','Bon sur HDD','Base Ubuntu'],
+    why:'Lubuntu est adapté aux vieux PC quand on veut rester dans l’univers Ubuntu avec un environnement très léger. L’interface est sobre, moins impressionnante, mais elle démarre vite et consomme peu.',
+    apt:'sudo apt update && sudo apt install -y libreoffice vlc firefox thunderbird gimp htop gparted smartmontools zram-tools',
+    optimize:['Ajouter les raccourcis Firefox, Fichiers et LibreOffice sur le bureau.','Activer zram-tools.','Limiter les applications au démarrage.','Utiliser un thème clair et une taille de police confortable.']
+  },
+  xubuntu: {
+    name:'Xubuntu', type:'Équilibre léger / XFCE',
+    tags:['Simple','Léger','Bon pour débutants','Stable'],
+    why:'Xubuntu est souvent le meilleur compromis : plus confortable que Lubuntu, plus léger que Mint Cinnamon ou Ubuntu GNOME, et très adapté aux débutants si l’on prépare bien les raccourcis.',
+    apt:'sudo apt update && sudo apt install -y libreoffice vlc firefox thunderbird gimp htop gparted smartmontools zram-tools',
+    optimize:['Afficher les icônes importantes sur le bureau.','Grossir légèrement la police.','Configurer le gestionnaire de fichiers pour afficher les dossiers personnels.','Activer zram-tools sur 4 Go de RAM.']
+  },
+  mint: {
+    name:'Linux Mint Cinnamon', type:'Remplacement Windows rassurant',
+    tags:['Idéal débutants','Look proche Windows','Très rassurant','Bon support logiciels'],
+    why:'Linux Mint Cinnamon est proposé pour les personnes néophytes ou âgées lorsqu’un PC dispose d’au moins 8 Go de RAM ou d’un SSD. C’est le choix le plus rassurant pour remplacer Windows : menu clair, barre des tâches classique, habitudes proches de Windows.',
+    apt:'sudo apt update && sudo apt install -y libreoffice vlc firefox thunderbird gimp htop gparted smartmontools zram-tools',
+    optimize:['Mettre Firefox, Fichiers, LibreOffice Writer et Thunderbird en favoris.','Augmenter la taille de police si besoin.','Laisser le thème clair par défaut.','Expliquer que le Gestionnaire de mises à jour remplace Windows Update.']
+  },
+  kubuntu: {
+    name:'Kubuntu', type:'Moderne et personnalisable / KDE Plasma',
+    tags:['Très visuel','Moderne','Personnalisable','Bon sur SSD'],
+    why:'Kubuntu est recommandé pour montrer un Linux moderne et beau, surtout sur SSD et avec au moins 8 Go de RAM. C’est excellent en démonstration, mais un peu plus riche donc potentiellement plus intimidant pour un grand débutant.',
+    apt:'sudo apt update && sudo apt install -y libreoffice vlc firefox thunderbird gimp htop gparted smartmontools zram-tools',
+    optimize:['Garder une disposition simple, proche Windows.','Éviter de trop modifier les widgets pendant l’explication.','Désactiver certains effets si le GPU est ancien.','Épingler les applications essentielles dans la barre.']
+  },
+  ubuntu: {
+    name:'Ubuntu', type:'GNOME moderne / PC récent',
+    tags:['Moderne','Connu','Très documenté','SSD conseillé'],
+    why:'Ubuntu GNOME est proposé uniquement sur PC récent avec SSD. Il est connu et bien documenté, mais son interface est plus différente de Windows et peut déstabiliser une personne néophyte ou âgée.',
+    apt:'sudo apt update && sudo apt install -y libreoffice vlc firefox thunderbird gimp htop gparted smartmontools',
+    optimize:['Montrer clairement le bouton Activités et la recherche.','Installer Extension Manager uniquement si nécessaire.','Éviter Ubuntu sur vieux HDD.','Préférer Mint ou Xubuntu pour une personne âgée venant de Windows.']
+  }
+};
+
+function recommend(){
+  const brand=document.getElementById('brand').value, form=document.getElementById('form').value, cpu=document.getElementById('cpu').value, bits=document.getElementById('bits').value, ram=+document.getElementById('ram').value, disk=document.getElementById('disk').value, space=+document.getElementById('space').value, usage=document.getElementById('usage').value, gpu=document.getElementById('gpu').value, wifi=document.getElementById('wifi').value;
+  const b=bootInfo[brand] || bootInfo.generic;
+  let key='xubuntu', warnings=[];
+  if(bits==='32') { key='mx'; warnings.push('Architecture 32 bits : choisir une distribution encore adaptée au très vieux matériel. MX Linux/antiX sont les options les plus réalistes.'); }
+  else if(cpu==='p4' || ram<=2 || usage==='rescue') key='mx';
+  else if(ram===4 && disk!=='ssd') key='xubuntu';
+  else if(usage==='senior' || usage==='windows') key=(ram>=8 && disk==='ssd')?'mint':'xubuntu';
+  else if(usage==='showcase') key=(ram>=8 && disk==='ssd')?'kubuntu':'xubuntu';
+  else if(cpu==='modern' && ram>=16 && disk==='ssd') key='mint';
+  else if(ram>=8 && disk==='ssd') key='mint';
+
+  if(space<=20) warnings.push('Espace disque faible : éviter une installation trop chargée. Prévoir au moins 25 à 30 Go confortables.');
+  if(disk==='hdd') warnings.push('HDD mécanique : privilégier XFCE/LXQt, éviter GNOME. Un SSD même petit transformera le confort.');
+  if(gpu==='oldnvidia') warnings.push('NVIDIA ancienne : prévoir le démarrage avec l’option nomodeset en cas d’écran noir.');
+  if(wifi==='broadcom') warnings.push('Wi-Fi Broadcom : prévoir câble Ethernet, partage USB smartphone ou paquet de pilote propriétaire.');
+  if(ram<=4) warnings.push('RAM limitée : activer zram-tools après installation.');
+
+  const d=distros[key];
+  document.getElementById('output').innerHTML = `
+    <h2>2. Résultat recommandé</h2>
+    <div class="result">
+      <p class="distro">${d.name}</p>
+      <p><strong>${d.type}</strong></p>
+      <p>${d.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</p>
+      <p>${d.why}</p>
+    </div>
+    ${warnings.length?`<div class="alert warn"><strong>Points d’attention matériel :</strong><ul>${warnings.map(w=>`<li>${w}</li>`).join('')}</ul></div>`:''}
+
+    <h3>3. Touches BIOS / Boot pour ce PC</h3>
+    <div class="biosbox">
+      <p><strong>Marque :</strong> ${b.label} — <strong>Format :</strong> ${form==='laptop'?'Portable':form==='tower'?'Tour / desktop':form==='mini'?'Mini-PC / tiny / NUC':'Tout-en-un'}</p>
+      <table>
+        <tr><th>Action</th><th>Touche probable</th></tr>
+        <tr><td>Entrer dans le BIOS/UEFI</td><td><strong>${b.bios}</strong></td></tr>
+        <tr><td>Afficher le menu de démarrage</td><td><strong>${b.boot}</strong></td></tr>
+      </table>
+      <p><strong>Réglages BIOS à vérifier :</strong></p>
+      <ul>
+        <li>Mettre <strong>USB Boot</strong> sur Enabled.</li>
+        <li>Désactiver <strong>Secure Boot</strong> si la clé Ventoy ou l’ISO ne démarre pas.</li>
+        <li>Désactiver <strong>Fast Boot</strong> si la clé USB n’apparaît pas.</li>
+        <li>Choisir <strong>UEFI USB</strong> sur PC récent ; choisir <strong>Legacy/CSM USB</strong> sur très vieux PC.</li>
+        <li>Vérifier que le contrôleur disque est en <strong>AHCI</strong> si l’option existe.</li>
+      </ul>
+      <p><strong>Notes spécifiques :</strong></p>
+      <ul>${b.notes.map(n=>`<li>${n}</li>`).join('')}</ul>
+      <div class="alert warn"><strong>Astuce install party :</strong> tapoter la touche plusieurs fois dès l’appui sur Power, avant l’apparition du logo.</div>
+    </div>
+
+    <h3>4. Procédure d’installation simplifiée</h3>
+    <ol class="steps">
+      <li>Brancher le PC au secteur. Si possible, connecter un câble Ethernet.</li>
+      <li>Démarrer sur la clé USB Ventoy, puis choisir l’ISO de <strong>${d.name}</strong>.</li>
+      <li>Choisir “Essayer sans installer” pour tester le clavier, le Wi-Fi, le son, l’écran et Firefox.</li>
+      <li>Si tout fonctionne, lancer “Installer”.</li>
+      <li>Choisir la langue française, le clavier français, le fuseau horaire Paris.</li>
+      <li>Pour un remplacement complet de Windows : choisir “Effacer le disque et installer Linux”. Pour conserver Windows : demander de l’aide avant de partitionner.</li>
+      <li>Créer un utilisateur simple : prénom, mot de passe noté sur papier si la personne le souhaite.</li>
+      <li>Redémarrer, retirer la clé USB, puis vérifier que le PC démarre directement sur Linux.</li>
+    </ol>
+
+    <h3>5. Modules utiles à installer</h3>
+    <p>Commande prête à copier-coller :</p>
+    <pre>${d.apt}</pre>
+
+    <h3>6. Optimisations recommandées</h3>
+    <ul>${d.optimize.map(o=>`<li>${o}</li>`).join('')}</ul>
+    ${ram<=4?'<pre>sudo systemctl enable --now zramswap || true</pre>':''}
+
+    <h3>7. Guide débutant : de zéro à héros</h3>
+    <h4>A. Ce qu’il faut retenir</h4>
+    <table>
+      <tr><th>Sur Windows</th><th>Sur Linux</th></tr>
+      <tr><td>Menu Démarrer</td><td>Menu des applications</td></tr>
+      <tr><td>Explorateur de fichiers</td><td>Fichiers / Gestionnaire de fichiers</td></tr>
+      <tr><td>Mes documents</td><td>Dossier personnel : Documents, Images, Téléchargements</td></tr>
+      <tr><td>Word / Excel / PowerPoint</td><td>LibreOffice Writer / Calc / Impress</td></tr>
+      <tr><td>Edge / Chrome</td><td>Firefox</td></tr>
+      <tr><td>Windows Update</td><td>Gestionnaire de mises à jour</td></tr>
+    </table>
+
+    <h4>B. Utiliser Internet avec Firefox</h4>
+    <ol>
+      <li>Cliquer sur l’icône Firefox.</li>
+      <li>Taper une recherche ou une adresse de site dans la barre du haut.</li>
+      <li>Pour garder un site, cliquer sur l’étoile pour l’ajouter aux marque-pages.</li>
+      <li>Les fichiers téléchargés arrivent dans le dossier “Téléchargements”.</li>
+    </ol>
+
+    <h4>C. Lire ses emails</h4>
+    <p><strong>Le plus simple :</strong> ouvrir Firefox puis aller sur Gmail, Orange, Outlook ou le site de messagerie habituel.</p>
+    <p><strong>Thunderbird :</strong> utile si la personne veut une vraie application email, mais à configurer calmement avec l’adresse et le mot de passe.</p>
+
+    <h4>D. Écrire un courrier avec LibreOffice</h4>
+    <ol>
+      <li>Ouvrir LibreOffice Writer.</li>
+      <li>Écrire le texte.</li>
+      <li>Cliquer sur Fichier → Enregistrer sous.</li>
+      <li>Choisir le dossier Documents.</li>
+      <li>Pour envoyer par mail : exporter en PDF avec Fichier → Exporter au format PDF.</li>
+    </ol>
+
+    <h4>E. Retrouver ses fichiers</h4>
+    <ol>
+      <li>Cliquer sur “Fichiers”.</li>
+      <li>Aller dans Documents, Images ou Téléchargements.</li>
+      <li>Pour une clé USB, regarder dans la colonne de gauche.</li>
+      <li>Avant de retirer la clé, cliquer sur “Éjecter”.</li>
+    </ol>
+
+    <h4>F. Installer un logiciel sans risque</h4>
+    <ol>
+      <li>Ouvrir la Logithèque ou le Gestionnaire de logiciels.</li>
+      <li>Chercher le nom du logiciel : VLC, GIMP, Thunderbird, etc.</li>
+      <li>Cliquer sur Installer.</li>
+      <li>Éviter de télécharger des fichiers inconnus depuis Internet.</li>
+    </ol>
+
+    <h4>G. Bons réflexes sécurité</h4>
+    <ul>
+      <li>Faire les mises à jour quand Linux le propose.</li>
+      <li>Ne pas cliquer sur les fausses alertes “Votre PC est infecté”.</li>
+      <li>Ne jamais donner son mot de passe par email.</li>
+      <li>Sauvegarder les documents importants sur clé USB ou disque externe.</li>
+      <li>Demander de l’aide avant de supprimer un dossier inconnu.</li>
+    </ul>
+
+    <div class="alert ok"><strong>Message rassurant à donner :</strong><br>“Vous n’avez pas besoin de tout comprendre aujourd’hui. Pour commencer, il suffit de savoir ouvrir Internet, retrouver vos documents, écrire un courrier et faire les mises à jour.”</div>
+  `;
+}
+
+
+function selectedRecommendationKey(){
+  const cpu=document.getElementById('cpu').value, bits=document.getElementById('bits').value, ram=+document.getElementById('ram').value, disk=document.getElementById('disk').value, usage=document.getElementById('usage').value;
+  let key='xubuntu';
+  if(bits==='32') key='mx';
+  else if(cpu==='p4' || ram<=2 || usage==='rescue') key='mx';
+  else if(ram===4 && disk!=='ssd') key='xubuntu';
+  else if(usage==='senior' || usage==='windows') key=(ram>=8 && disk==='ssd')?'mint':'xubuntu';
+  else if(usage==='showcase') key=(ram>=8 && disk==='ssd')?'kubuntu':'xubuntu';
+  else if(cpu==='modern' && ram>=16 && disk==='ssd') key='mint';
+  else if(ram>=8 && disk==='ssd') key='mint';
+  return key;
+}
+
+function userGuideFor(){
+  const key=selectedRecommendationKey();
+  const d=distros[key];
+  const distroTips = {
+    mint:['Le menu en bas à gauche ressemble au menu Démarrer de Windows.','Les mises à jour apparaissent près de l’horloge : cliquer dessus une fois par semaine.','Le gestionnaire de fichiers s’appelle souvent “Fichiers” ou “Nemo”.'],
+    xubuntu:['Le menu des applications est en haut ou en bas selon la configuration.','Le gestionnaire de fichiers s’appelle “Thunar”.','L’interface est volontairement simple pour rester rapide.'],
+    lubuntu:['L’interface est légère : elle va à l’essentiel.','Le menu des applications est en bas à gauche.','Le gestionnaire de fichiers s’appelle souvent “PCManFM-Qt”.'],
+    mx:['MX Linux est choisi pour garder un vieux PC utilisable.','L’interface est simple et rapide, avec des outils de maintenance utiles.','Firefox peut s’appeler Firefox ESR : c’est normal, c’est une version stable.'],
+    kubuntu:['Le bureau KDE ressemble à Windows mais avec plus d’options.','Ne pas modifier trop de widgets au début : garder une utilisation simple.','Les paramètres sont très complets, mais on n’a pas besoin d’y aller souvent.'],
+    ubuntu:['Le bouton “Activités” sert à chercher les applications.','L’interface est différente de Windows : utiliser la recherche pour aller vite.','La barre latérale contient les applications favorites.']
+  };
+  const tips=distroTips[key] || distroTips.xubuntu;
+  document.getElementById('output').innerHTML = `
+    <h2>Fiche mémo utilisateur — ${d.name}</h2>
+    <div class="alert ok"><strong>Objectif :</strong> utiliser le nouvel ordinateur simplement, sans peur, pour Internet, les emails, les documents et les photos.</div>
+    <h1 style="margin-top:0;">📘 Fiche utilisateur Linux</h1><p style="color:#555;">Guide simple pour bien débuter avec votre nouvel ordinateur Linux.</p><div class="alert warn"><strong>À savoir :</strong> cette fiche contient aussi des liens d’aide. Ils fonctionnent seulement si l’ordinateur est connecté à Internet.</div>
+
+<div class="highlight-important user-security-block">
+  <h2>🛡️ Sécurité et vigilance sur Internet (Important)</h2>
+  <p><strong>Ne cliquez jamais sur des messages alarmants</strong> disant que votre ordinateur est infecté.</p>
+  <ul>
+    <li>✅ Utilisez Firefox pour naviguer</li>
+    <li>✅ Faites les mises à jour proposées</li>
+    <li>✅ Vérifiez les pièces jointes reçues par email</li>
+    <li>❌ N'installez pas de logiciels inconnus</li>
+    <li>❌ Ne donnez jamais vos mots de passe par téléphone ou email</li>
+  </ul>
+</div>
+
+
+    <h3>🧭 1. Les 4 repères à connaître</h3>
+    <table>
+      <tr><th>Ce que je veux faire</th><th>Où cliquer</th></tr>
+      <tr><td>Ouvrir un programme</td><td>☰ Menu des applications</td></tr>
+      <tr><td>Aller sur Internet</td><td>🌍 Firefox</td></tr>
+      <tr><td>Retrouver mes documents</td><td>📁 Fichiers / Dossier personnel</td></tr>
+      <tr><td>Écrire un courrier</td><td>📝 LibreOffice Writer</td></tr>
+    </table>
+
+    <h3>🖥️ 2. Ce qui change par rapport à Windows</h3>
+    <table>
+      <tr><th>Avant sur Windows</th><th>Maintenant sur Linux</th></tr>
+      <tr><td>Menu Démarrer</td><td>Menu des applications</td></tr>
+      <tr><td>Explorateur de fichiers</td><td>Fichiers / Gestionnaire de fichiers</td></tr>
+      <tr><td>Word</td><td>LibreOffice Writer</td></tr>
+      <tr><td>Excel</td><td>LibreOffice Calc</td></tr>
+      <tr><td>Edge / Chrome</td><td>Firefox</td></tr>
+      <tr><td>Windows Update</td><td>Gestionnaire de mises à jour</td></tr>
+    </table>
+
+    <h3>🌍 3. Aller sur Internet avec Firefox</h3>
+    <ol class="steps">
+      <li>Cliquer sur l’icône <strong>Firefox</strong>.</li>
+      <li>Écrire ce que l’on cherche dans la barre tout en haut.</li>
+      <li>Pour garder un site, cliquer sur l’étoile ⭐ afin de l’ajouter aux favoris.</li>
+      <li>Les fichiers téléchargés arrivent dans le dossier <strong>Téléchargements</strong>.</li>
+    </ol>
+    <div class="alert warn"><strong>Attention :</strong> fermer les messages qui disent “votre ordinateur est infecté” ou “appelez ce numéro”. Ce sont souvent de fausses alertes.</div>
+    <div class="help-links">
+      <strong>🔗 Tutoriels utiles si je suis perdu :</strong>
+      <a href="https://support.mozilla.org/fr/products/firefox/get-started" target="_blank" rel="noopener">Débuter avec Firefox</a>
+      <a href="https://support.mozilla.org/fr/kb/gerer-types-de-fichiers-actions-de-telechargement-firefox" target="_blank" rel="noopener">Comprendre les téléchargements</a>
+      <a href="https://support.mozilla.org/fr/kb/voir-fichiers-pdf-firefox" target="_blank" rel="noopener">Lire un PDF dans Firefox</a>
+    </div>
+
+    <h3>✉️ 4. Lire et envoyer ses emails</h3>
+    <div class="alert ok"><strong>Choix conseillé pour débuter :</strong> utiliser la messagerie dans <strong>Firefox</strong>. C’est le plus simple : rien à configurer.</div>
+
+    <h4>📬 A. Ouvrir sa messagerie</h4>
+    <ol class="steps">
+      <li>Cliquer sur l’icône <strong>Firefox</strong> 🌍.</li>
+      <li>Dans la barre du haut, écrire le site de sa messagerie : <strong>gmail.com</strong>, <strong>outlook.com</strong>, <strong>orange.fr</strong>, <strong>free.fr</strong>, <strong>sfr.fr</strong> ou <strong>laposte.net</strong>.</li>
+      <li>Écrire son <strong>adresse email</strong>.</li>
+      <li>Écrire son <strong>mot de passe</strong>.</li>
+      <li>Cliquer sur <strong>Se connecter</strong>.</li>
+    </ol>
+
+    <h4>📖 B. Lire un email</h4>
+    <ol class="steps">
+      <li>Aller dans la boîte de réception.</li>
+      <li>Cliquer une fois sur le message à lire.</li>
+      <li>Pour revenir à la liste des messages, cliquer sur <strong>Retour</strong> ou <strong>Boîte de réception</strong>.</li>
+    </ol>
+
+    <h4>↩️ C. Répondre à un email</h4>
+    <ol class="steps">
+      <li>Ouvrir le message reçu.</li>
+      <li>Cliquer sur <strong>Répondre</strong>.</li>
+      <li>Écrire le message dans la zone blanche.</li>
+      <li>Cliquer sur <strong>Envoyer</strong>.</li>
+    </ol>
+
+    <h4>📝 D. Écrire un nouveau message</h4>
+    <ol class="steps">
+      <li>Cliquer sur <strong>Nouveau message</strong>, <strong>Écrire</strong> ou <strong>Composer</strong>.</li>
+      <li>Dans <strong>À</strong>, écrire l’adresse du destinataire.</li>
+      <li>Dans <strong>Objet</strong>, écrire un titre court : par exemple “Documents demandés”.</li>
+      <li>Écrire le message.</li>
+      <li>Cliquer sur <strong>Envoyer</strong>.</li>
+    </ol>
+
+    <h4>📎 E. Ajouter une pièce jointe</h4>
+    <ol class="steps">
+      <li>Dans le message, cliquer sur le trombone <strong>📎</strong>.</li>
+      <li>Choisir le fichier dans <strong>Documents</strong>, <strong>Images</strong> ou <strong>Téléchargements</strong>.</li>
+      <li>Attendre que le fichier soit bien chargé.</li>
+      <li>Cliquer sur <strong>Envoyer</strong>.</li>
+    </ol>
+
+    <h4>📥 F. Télécharger une pièce jointe reçue</h4>
+    <ol class="steps">
+      <li>Ouvrir l’email reçu.</li>
+      <li>Cliquer sur <strong>Télécharger</strong> ou sur la flèche vers le bas ⬇️.</li>
+      <li>Le fichier arrive généralement dans le dossier <strong>Téléchargements</strong>.</li>
+      <li>Pour le retrouver : ouvrir <strong>Fichiers → Téléchargements</strong>.</li>
+    </ol>
+
+    <div class="alert warn"><strong>Important :</strong> ne jamais donner son mot de passe par email. Ne pas ouvrir une pièce jointe inattendue, même si elle semble venir d’une banque, d’un transporteur ou d’une administration.</div>
+    <p><strong>Thunderbird :</strong> c’est une application email dédiée. Elle peut être utile plus tard, mais pour commencer, la messagerie dans Firefox est plus simple et plus rassurante.</p>
+    <div class="help-links">
+      <strong>🔗 Tutoriels utiles si je suis perdu :</strong>
+      <a href="https://support.google.com/mail/answer/9259768?hl=fr" target="_blank" rel="noopener">Gmail : rédiger et envoyer un email</a>
+      <a href="https://support.google.com/mail/answer/6584?co=GENIE.Platform%3DDesktop&hl=fr" target="_blank" rel="noopener">Gmail : ajouter une pièce jointe</a>
+      <a href="https://support.mozilla.org/fr/kb/configuration-automatique-de-compte" target="_blank" rel="noopener">Thunderbird : ajouter un compte email</a>
+      <a href="https://support.mozilla.org/fr/kb/thunderbird-et-gmail" target="_blank" rel="noopener">Thunderbird avec Gmail</a>
+    </div>
+
+    <h3>📁 5. Retrouver ses fichiers</h3>
+    <ol class="steps">
+      <li>Cliquer sur <strong>Fichiers</strong>.</li>
+      <li>Choisir <strong>Documents</strong>, <strong>Images</strong> ou <strong>Téléchargements</strong>.</li>
+      <li>Pour une clé USB, regarder dans la colonne de gauche.</li>
+      <li>Avant de retirer une clé USB, cliquer sur <strong>Éjecter</strong>.</li>
+    </ol>
+    <p><strong>Astuce :</strong> quand on ne retrouve pas un fichier reçu depuis Internet, regarder d’abord dans <strong>Téléchargements</strong>.</p>
+    <div class="help-links">
+      <strong>🔗 Tutoriels utiles si je suis perdu :</strong>
+      <a href="https://doc.ubuntu-fr.org/initiation" target="_blank" rel="noopener">Comprendre les bases d’Ubuntu/Linux</a>
+      <a href="https://doc.ubuntu-fr.org/personnalisation_basique" target="_blank" rel="noopener">Fichiers et raccourcis utiles</a>
+    </div>
+
+    <h3>📝 6. Écrire un courrier avec LibreOffice</h3>
+    <ol class="steps">
+      <li>Ouvrir <strong>LibreOffice Writer</strong>.</li>
+      <li>Écrire le texte.</li>
+      <li>Cliquer sur <strong>Fichier → Enregistrer sous</strong>.</li>
+      <li>Choisir le dossier <strong>Documents</strong>.</li>
+      <li>Pour l’envoyer facilement : <strong>Fichier → Exporter au format PDF</strong>.</li>
+    </ol>
+    <div class="help-links">
+      <strong>🔗 Tutoriels utiles si je suis perdu :</strong>
+      <a href="https://help.libreoffice.org/latest/fr/text/swriter/main0000.html" target="_blank" rel="noopener">Aide LibreOffice Writer</a>
+      <a href="https://help.libreoffice.org/latest/fr/text/shared/guide/doc_open.html" target="_blank" rel="noopener">Ouvrir un document LibreOffice</a>
+      <a href="https://help.libreoffice.org/latest/fr/text/shared/guide/doc_autosave.html" target="_blank" rel="noopener">Sauvegarde automatique LibreOffice</a>
+    </div>
+
+    <h3>🖨️ 7. Imprimer un document</h3>
+    <ol class="steps">
+      <li>Ouvrir le document.</li>
+      <li>Cliquer sur <strong>Fichier → Imprimer</strong>.</li>
+      <li>Choisir l’imprimante.</li>
+      <li>Cliquer sur <strong>Imprimer</strong>.</li>
+    </ol>
+    <p>Si l’imprimante n’apparaît pas, demander de l’aide : il faut parfois l’ajouter une seule fois dans les paramètres.</p>
+    <div class="help-links">
+      <strong>🔗 Tutoriels utiles si je suis perdu :</strong>
+      <a href="https://linuxmint-user-guide.readthedocs.io/en/latest/printers.html" target="_blank" rel="noopener">Linux Mint : imprimantes et scanners</a>
+      <a href="https://doc.ubuntu-fr.org/installer_une_application" target="_blank" rel="noopener">Ubuntu : installer des applications</a>
+    </div>
+
+    <h3>🔄 8. Faire les mises à jour</h3>
+    <p>Les mises à jour servent à garder l’ordinateur fiable et sécurisé.</p>
+    <ol class="steps">
+      <li>Quand une icône de mise à jour apparaît, cliquer dessus.</li>
+      <li>Cliquer sur <strong>Installer les mises à jour</strong>.</li>
+      <li>Entrer le mot de passe si demandé.</li>
+      <li>Redémarrer seulement si Linux le demande.</li>
+    </ol>
+
+    <h3>🛡️ 9. Bons réflexes de sécurité</h3>
+    <ul>
+      <li>Ne jamais donner son mot de passe par email.</li>
+      <li>Ne pas appeler un numéro affiché par une alerte Internet.</li>
+      <li>Ne pas installer un programme inconnu trouvé au hasard.</li>
+      <li>Sauvegarder les documents importants sur clé USB ou disque externe.</li>
+      <li>Demander de l’aide avant de supprimer un dossier inconnu.</li>
+    </ul>
+
+    <h3>💡 10. Conseils spécifiques à ${d.name}</h3>
+    <ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul>
+
+    <div class="alert ok"><strong>Phrase à retenir :</strong><br>Je n’ai pas besoin de tout savoir. Pour commencer, je dois seulement savoir ouvrir Internet, lire mes emails, retrouver mes fichiers, écrire un courrier et faire les mises à jour.</div>
+
+    <div class="printbar no-print">
+      <button onclick="window.print()" class="secondary" type="button">Imprimer cette fiche utilisateur</button>
+      <button onclick="recommend()" type="button">Revenir à la fiche technique</button>
+    </div>
+  `;
+}
+
+
+function setupButtons(){
+  const rec=document.getElementById('recommendBtn');
+  const pr=document.getElementById('printBtn');
+  const ug=document.getElementById('userGuideBtn');
+  if(rec){ rec.addEventListener('click', recommend); }
+  if(pr){ pr.addEventListener('click', function(){ recommend(); setTimeout(function(){ window.print(); }, 50); }); }
+  if(ug){ ug.addEventListener('click', userGuideFor); }
+  ['brand','form','cpu','bits','ram','disk','space','usage','gpu','wifi'].forEach(function(id){
+    const el=document.getElementById(id);
+    if(el){ el.addEventListener('change', recommend); }
+  });
+}
+
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', setupButtons);
+} else {
+  setupButtons();
+}
+</script>
+
+<style>
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  .form-card,
+  .no-print,
+  button,
+  select,
+  input,
+  label {
+    display: none !important;
+  }
+  #output {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
+</style>
+
+
+<script>
+function imprimerFicheTechniqueSafe() {
+  if (typeof recommend === "function") {
+    recommend();
+  }
+  window.setTimeout(function () {
+    window.print();
+  }, 300);
+}
+
+function imprimerFicheUtilisateurSafe() {
+  if (typeof userGuideFor === "function") {
+    userGuideFor();
+  }
+  window.setTimeout(function () {
+    window.print();
+  }, 300);
+}
+
+window.addEventListener("DOMContentLoaded", function () {
+  var printBtn = document.getElementById("printBtn");
+  var userBtn = document.getElementById("userGuideBtn");
+
+  if (printBtn) {
+    printBtn.onclick = function (event) {
+      event.preventDefault();
+      imprimerFicheTechniqueSafe();
+      return false;
+    };
+  }
+
+  if (userBtn) {
+    userBtn.textContent = "Créer / imprimer la fiche utilisateur";
+    userBtn.onclick = function (event) {
+      event.preventDefault();
+      imprimerFicheUtilisateurSafe();
+      return false;
+    };
+  }
+});
+</script>
+
+</body>
+</html>
